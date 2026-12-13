@@ -1,7 +1,32 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": "container",
   "regions": ["fra1"],
+  "services": {
+    "affine-web": {
+      "root": ".",
+      "runtime": "container",
+      "entrypoint": "Containerfile.vercel"
+    },
+    "affine-assets": {
+      "root": ".",
+      "runtime": "container",
+      "entrypoint": "Containerfile.assets"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/((?:js|fonts|imgs|assets|static|onboarding|admin/js|admin/assets|mobile/js|mobile/assets|mobile/fonts|mobile/imgs|mobile/static|mobile/onboarding)/.*)",
+      "destination": { "service": "affine-assets" }
+    },
+    {
+      "source": "/((?:favicon[^/]*|apple-touch-icon)[.](?:png|ico)|(?:assets-manifest|manifest)[.]json|robots[.]txt|[^/]+[.](?:css|wasm))",
+      "destination": { "service": "affine-assets" }
+    },
+    {
+      "source": "/(.*)",
+      "destination": { "service": "affine-web" }
+    }
+  ],
   "daemons": {
     "affine-jobs": {
       "root": ".",
