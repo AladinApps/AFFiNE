@@ -8,4 +8,4 @@ if [ "${1:-}" = migrate ]; then
   exec node ./scripts/self-host-predeploy.js
 fi
 
-exec "$@"
+exec node /opt/affine-deploy/supabase-pool.mjs "$@"

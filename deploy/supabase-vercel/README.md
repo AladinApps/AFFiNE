@@ -39,6 +39,8 @@ podman run --rm \
 
 Set `deploy/supabase-vercel` as the root directory for Git deployments. The HTTP container and production job daemon target Frankfurt. Stage the initial release with restricted access and create the first AFFiNE administrator at `/admin` before opening access.
 
+When `DATABASE_URL` points to the shared Supabase pooler, the image starts a loopback PgBouncer instance. It multiplexes the app's Prisma and SQLx connections over at most two TLS-verified Supavisor sessions per container. Keep the upstream URL in Supavisor session mode so PgBouncer can track the app's prepared statements. The `migrate` command connects to Supavisor directly.
+
 The image switches the two bundled web sync workers to WebSocket at build time. The upstream self-hosted web client starts with HTTP polling, which can fail across Vercel instances. When upgrading the image, update the worker paths and verify the transport selector in the new bundles. [Vercel WebSockets](https://vercel.com/docs/functions/websockets)
 
 On Vercel, verify document sync between two browser sessions, a reconnect after a WebSocket timeout, and direct file upload and download before assigning the production domain.

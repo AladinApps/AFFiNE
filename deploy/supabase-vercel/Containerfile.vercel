@@ -1,3 +1,16 @@
+FROM debian:bookworm-slim AS pooler-build
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      build-essential ca-certificates curl libevent-dev libssl-dev pkg-config
+WORKDIR /build
+RUN curl --fail --silent --show-error --location \
+      https://www.pgbouncer.org/downloads/files/1.26.1/pgbouncer-1.26.1.tar.gz \
+      --output pgbouncer-1.26.1.tar.gz \
+    && echo '00886a2994b4844cd37110970df777772cfc42a74c400522c82fba509a3f42d9  pgbouncer-1.26.1.tar.gz' | sha256sum --check \
+    && tar -xzf pgbouncer-1.26.1.tar.gz --strip-components=1 \
+    && ./configure --prefix=/usr/local \
+    && make -j"$(nproc)"
+
 FROM ghcr.io/toeverything/affine:0.27.4
 
 ENV HOME=/tmp/affine \
@@ -5,7 +18,10 @@ ENV HOME=/tmp/affine \
     PORT=80 \
     AFFINE_INDEXER_ENABLED=false
 
-COPY configure.mjs start.sh websocket-transport.mjs /opt/affine-deploy/
+RUN apt-get update && apt-get install -y --no-install-recommends libevent-2.1-7 \
+    && find /var/lib/apt/lists -mindepth 1 -delete
+COPY --from=pooler-build /build/pgbouncer /usr/local/bin/pgbouncer
+COPY configure.mjs start.sh supabase-pool.mjs supabase-root.crt websocket-transport.mjs /opt/affine-deploy/
 RUN node /opt/affine-deploy/websocket-transport.mjs
 
 ENTRYPOINT ["/bin/sh", "/opt/affine-deploy/start.sh"]
