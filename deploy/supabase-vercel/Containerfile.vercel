@@ -9,7 +9,7 @@ RUN curl --fail --silent --show-error --location \
     && echo '00886a2994b4844cd37110970df777772cfc42a74c400522c82fba509a3f42d9  pgbouncer-1.26.1.tar.gz' | sha256sum --check \
     && tar -xzf pgbouncer-1.26.1.tar.gz --strip-components=1 \
     && ./configure --prefix=/usr/local \
-    && make -j"$(nproc)"
+    && make -j"$(nproc)" pgbouncer
 
 FROM ghcr.io/toeverything/affine:0.27.4
 
