@@ -1,0 +1,12 @@
+FROM ghcr.io/toeverything/affine:0.27.4
+
+ENV HOME=/tmp/affine \
+    DEPLOYMENT_TYPE=selfhosted \
+    PORT=80 \
+    AFFINE_INDEXER_ENABLED=false
+
+COPY configure.mjs start.sh websocket-transport.mjs /opt/affine-deploy/
+RUN node /opt/affine-deploy/websocket-transport.mjs
+
+ENTRYPOINT ["/bin/sh", "/opt/affine-deploy/start.sh"]
+CMD ["node", "./dist/main.js"]

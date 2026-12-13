@@ -1,0 +1,13 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "container",
+  "regions": ["fra1"],
+  "daemons": {
+    "affine-jobs": {
+      "root": ".",
+      "entrypoint": "Containerfile.vercel",
+      "instances": { "fra1": 1 },
+      "resources": { "requests": { "memory": "1Gi" } }
+    }
+  }
+}
