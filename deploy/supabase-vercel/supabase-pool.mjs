@@ -46,6 +46,7 @@ pool_mode = transaction
 default_pool_size = 2
 max_db_connections = 2
 max_prepared_statements = 200
+ignore_startup_parameters = extra_float_digits,options
 server_idle_timeout = 30
 server_tls_sslmode = verify-full
 server_tls_ca_file = /opt/affine-deploy/supabase-root.crt
