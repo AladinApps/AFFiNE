@@ -30,6 +30,9 @@ if (onVercel && database.searchParams.get('sslmode') !== 'require') {
 
 required('AFFINE_PRIVATE_KEY');
 const externalUrl = readUrl('AFFINE_SERVER_EXTERNAL_URL', webProtocols);
+const secondaryUrl = process.env.AFFINE_SERVER_SECONDARY_URL
+  ? readUrl('AFFINE_SERVER_SECONDARY_URL', [externalUrl.protocol])
+  : null;
 const redis = readUrl('REDIS_URL', onVercel ? ['rediss:'] : ['rediss:', 'redis:']);
 const redisDatabase = Number(redis.pathname.slice(1));
 if (!Number.isInteger(redisDatabase) || redisDatabase < 0 || redisDatabase > 10) {
@@ -57,7 +60,14 @@ if (!Number.isInteger(port) || port < 1 || port > 65535) {
 }
 
 const config = {
-  server: { externalUrl: externalUrl.origin, port },
+  server: {
+    externalUrl: externalUrl.origin,
+    port,
+    ...(secondaryUrl && {
+      https: externalUrl.protocol === 'https:',
+      hosts: [secondaryUrl.host],
+    }),
+  },
   auth: { allowSignup: false, allowSignupForOauth: false },
   redis: {
     host: redis.hostname,

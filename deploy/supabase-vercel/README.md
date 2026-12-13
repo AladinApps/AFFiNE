@@ -18,6 +18,7 @@ This deployment runs the official AFFiNE 0.27.4 self-host image. Supabase provid
 | `REDIS_URL` | Redis or Valkey connection such as `rediss://default:<password>@<host>:<port>/0` |
 | `AFFINE_PRIVATE_KEY` | One persistent PEM key generated with `openssl ecparam -name prime256v1 -genkey -noout` |
 | `AFFINE_SERVER_EXTERNAL_URL` | The HTTPS origin users open in this environment |
+| `AFFINE_SERVER_SECONDARY_URL` | An optional HTTPS origin for an existing hostname on the same deployment |
 | `AFFINE_S3_ENDPOINT` | The project's Supabase S3 endpoint, including `/storage/v1/s3` |
 | `AFFINE_S3_REGION` | The S3 region Supabase shows |
 | `AFFINE_S3_ACCESS_KEY_ID` and `AFFINE_S3_SECRET_ACCESS_KEY` | The project's server-side S3 credentials |
