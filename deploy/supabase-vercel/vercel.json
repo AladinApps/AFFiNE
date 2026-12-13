@@ -6,6 +6,7 @@
     "affine-jobs": {
       "root": ".",
       "entrypoint": "Containerfile.vercel",
+      "command": ["/bin/sh", "/opt/affine-deploy/start.sh", "worker", "node", "./dist/main.js"],
       "instances": { "fra1": 1 },
       "resources": { "requests": { "memory": "1Gi" } }
     }

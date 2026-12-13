@@ -31,6 +31,7 @@ function preparePool(upstream) {
   const dbName = decodeURIComponent(upstream.pathname.slice(1));
   const dbUser = decodeURIComponent(upstream.username);
   const dbPassword = decodeURIComponent(upstream.password);
+  const maxConnections = process.env.AFFINE_WORKER_MODE === '1' ? 2 : 1;
 
   writeFileSync(authFile, `"${user}" "${password}"\n`, { mode: 0o600 });
   writeFileSync(config, `[databases]
@@ -43,11 +44,11 @@ unix_socket_dir =
 auth_type = scram-sha-256
 auth_file = ${authFile}
 pool_mode = transaction
-default_pool_size = 2
-max_db_connections = 2
+default_pool_size = ${maxConnections}
+max_db_connections = ${maxConnections}
 max_prepared_statements = 200
 ignore_startup_parameters = extra_float_digits,options
-server_idle_timeout = 30
+server_idle_timeout = 5
 server_tls_sslmode = verify-full
 server_tls_ca_file = /opt/affine-deploy/supabase-root.crt
 `, { mode: 0o600 });

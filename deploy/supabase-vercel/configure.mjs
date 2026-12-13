@@ -85,6 +85,10 @@ const config = {
   },
 };
 
+if (onVercel && process.env.AFFINE_WORKER_MODE !== '1') {
+  config.job = { worker: { autorun: false } };
+}
+
 const directory = join(homedir(), '.affine', 'config');
 mkdirSync(directory, { recursive: true, mode: 0o700 });
 writeFileSync(join(directory, 'config.json'), JSON.stringify(config), { mode: 0o600 });

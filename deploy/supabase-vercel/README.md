@@ -5,7 +5,7 @@ This deployment runs the official AFFiNE 0.27.4 self-host image. Supabase provid
 ## Set up the database and storage
 
 1. Use a dedicated Supabase project. As the database administrator, run `bootstrap.sql` against its `postgres` database. It creates the private `affine` schema, installs pgvector there, and gives the `affine_app` role the search path AFFiNE's native queries need. Keep `affine` out of the Data API's exposed schemas.
-2. Set a password for `affine_app` with `\password affine_app` in an administrator `psql` session. Use the Supavisor **session** connection on port `5432`, with the username `affine_app.<project-ref>` and query options `schema=affine&sslmode=require&connection_limit=3`. Use the direct connection with username `affine_app` where IPv6 is available.
+2. Set separate passwords for `affine_app` and `affine_worker` with `\password` in an administrator `psql` session. Use the Supavisor **session** connection on port `5432`, with the usernames `affine_app.<project-ref>` and `affine_worker.<project-ref>` and query options `schema=affine&sslmode=require&connection_limit=3`. Use the direct connection where IPv6 is available.
 3. Create two private Storage buckets, `affine-avatars` and `affine-blobs`. Enable the S3 protocol and generate server-side S3 credentials in that project. Use the S3 endpoint and region shown in Supabase. AFFiNE signs file uploads so the browser can upload directly to Storage.
 4. Use a dedicated Redis or Valkey server with TLS and numbered databases. AFFiNE uses offsets `0`, `2`, `3` and `4` from the database in `REDIS_URL`. The server must also support Pub/Sub and BullMQ's blocking operations.
 
@@ -14,6 +14,7 @@ This deployment runs the official AFFiNE 0.27.4 self-host image. Supabase provid
 | Variable | Value |
 | --- | --- |
 | `DATABASE_URL` | AFFiNE's PostgreSQL connection from step 2 |
+| `AFFINE_WORKER_DATABASE_URL` | The separate `affine_worker` connection used by the Vercel daemon |
 | `REDIS_URL` | Redis or Valkey connection such as `rediss://default:<password>@<host>:<port>/0` |
 | `AFFINE_PRIVATE_KEY` | One persistent PEM key generated with `openssl ecparam -name prime256v1 -genkey -noout` |
 | `AFFINE_SERVER_EXTERNAL_URL` | The HTTPS origin users open in this environment |
@@ -39,7 +40,7 @@ podman run --rm \
 
 Set `deploy/supabase-vercel` as the root directory for Git deployments. The HTTP container and production job daemon target Frankfurt. Stage the initial release with restricted access and create the first AFFiNE administrator at `/admin` before opening access.
 
-When `DATABASE_URL` points to the shared Supabase pooler, the image starts a loopback PgBouncer instance. It multiplexes the app's Prisma and SQLx connections over at most two TLS-verified Supavisor sessions per container. Keep the upstream URL in Supavisor session mode so PgBouncer can track the app's prepared statements. The `migrate` command connects to Supavisor directly.
+When a database URL points to the shared Supabase pooler, the image starts a loopback PgBouncer instance. It multiplexes Prisma and SQLx connections over one TLS-verified Supavisor session per HTTP container and up to two sessions for the daemon. The daemon uses its own database role and consumes the BullMQ jobs. Keep both upstream URLs in Supavisor session mode so PgBouncer can track prepared statements. The `migrate` command connects to Supavisor directly.
 
 The image switches the two bundled web sync workers to WebSocket at build time. The upstream self-hosted web client starts with HTTP polling, which can fail across Vercel instances. When upgrading the image, update the worker paths and verify the transport selector in the new bundles. [Vercel WebSockets](https://vercel.com/docs/functions/websockets)
 
