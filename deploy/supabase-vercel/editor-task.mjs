@@ -19,6 +19,17 @@ function createTaskEditor(wiki) {
   const subscriptions = new WeakMap();
   const help = 'Open Tasks from the collection and try again.';
 
+  function insertionAnchor(model) {
+    const { store } = model;
+    let anchor = model;
+    let parent = store.getParent(anchor);
+    while (parent && ['affine:list', 'affine:paragraph', 'affine:callout'].includes(parent.flavour)) {
+      anchor = parent;
+      parent = store.getParent(anchor);
+    }
+    return parent?.flavour === 'affine:note' ? anchor : null;
+  }
+
   function canInsert({ model }) {
     const { store } = model;
     return Boolean(
@@ -26,7 +37,7 @@ function createTaskEditor(wiki) {
       store.id !== wiki.boardDocId &&
       !store.readonly &&
       model.text &&
-      store.getParent(model)?.flavour === 'affine:note'
+      insertionAnchor(model)
     );
   }
 
@@ -84,6 +95,7 @@ function createTaskEditor(wiki) {
       const { assignee, dueDate } = taskColumns(board);
       if (!assignee || !dueDate) throw new Error('Tasks fields could not be found.');
       if (store.getBlock(model.id)?.model !== model || !canInsert({ model })) return;
+      const anchor = insertionAnchor(model);
 
       boardStore.captureSync();
       boardStore.transact(() => {
@@ -95,7 +107,7 @@ function createTaskEditor(wiki) {
 
       store.captureSync();
       store.transact(() => {
-        [referenceId] = store.addSiblingBlocks(model, [{
+        [referenceId] = store.addSiblingBlocks(anchor, [{
           flavour: 'affine:embed-synced-doc',
           style: 'syncedDoc',
           pageId: wiki.boardDocId,
@@ -187,10 +199,17 @@ function createTaskEditor(wiki) {
       row.text.replace(0, row.text.length, value);
       boardStore.captureSync();
     };
+    const stopEditorEvent = event => event.stopPropagation();
     const inputStyle = 'width:100%;min-width:0;box-sizing:border-box;padding:6px 8px;font:inherit;color:var(--affine-text-primary-color);background:var(--affine-background-primary-color);border:1px solid var(--affine-border-color);border-radius:5px';
 
     return html`
       <section aria-label="Task" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:8px 12px;padding:12px;border:1px solid var(--affine-border-color);border-radius:8px;margin:6px 0"
+        @pointerdown=${stopEditorEvent}
+        @click=${stopEditorEvent}
+        @beforeinput=${stopEditorEvent}
+        @copy=${stopEditorEvent}
+        @cut=${stopEditorEvent}
+        @paste=${stopEditorEvent}
         @keydown=${event => {
           if (event.target instanceof HTMLInputElement) {
             event.stopPropagation();
