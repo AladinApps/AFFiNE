@@ -21,8 +21,9 @@ ENV HOME=/tmp/affine \
 RUN apt-get update && apt-get install -y --no-install-recommends libevent-2.1-7 \
     && find /var/lib/apt/lists -mindepth 1 -delete
 COPY --from=pooler-build /build/pgbouncer /usr/local/bin/pgbouncer
-COPY configure.mjs start.sh supabase-pool.mjs supabase-root.crt websocket-transport.mjs /opt/affine-deploy/
-RUN node /opt/affine-deploy/websocket-transport.mjs
+COPY configure.mjs start.sh supabase-pool.mjs supabase-root.crt websocket-transport.mjs editor-task.mjs /opt/affine-deploy/
+RUN node /opt/affine-deploy/websocket-transport.mjs \
+    && node /opt/affine-deploy/editor-task.mjs
 
 ENTRYPOINT ["/bin/sh", "/opt/affine-deploy/start.sh"]
 CMD ["node", "./dist/main.js"]

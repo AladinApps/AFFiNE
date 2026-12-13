@@ -1,7 +1,7 @@
 FROM ghcr.io/toeverything/affine:0.27.4 AS frontend
 
-COPY websocket-transport.mjs /tmp/websocket-transport.mjs
-RUN node /tmp/websocket-transport.mjs
+COPY websocket-transport.mjs editor-task.mjs /tmp/
+RUN node /tmp/websocket-transport.mjs && node /tmp/editor-task.mjs
 
 FROM nginx:1.28.0-alpine
 
