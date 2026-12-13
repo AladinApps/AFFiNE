@@ -31,7 +31,8 @@ function preparePool(upstream) {
   const dbName = decodeURIComponent(upstream.pathname.slice(1));
   const dbUser = decodeURIComponent(upstream.username);
   const dbPassword = decodeURIComponent(upstream.password);
-  const maxConnections = process.env.AFFINE_WORKER_MODE === '1' ? 2 : 1;
+  const workerMode = process.env.AFFINE_WORKER_MODE === '1';
+  const maxConnections = 2;
 
   writeFileSync(authFile, `"${user}" "${password}"\n`, { mode: 0o600 });
   writeFileSync(config, `[databases]
@@ -59,7 +60,10 @@ server_tls_ca_file = /opt/affine-deploy/supabase-root.crt
   const localUrl = new URL(`postgresql://${bindHost}:${bindPort}/affine`);
   localUrl.username = user;
   localUrl.password = password;
-  localUrl.search = 'schema=affine&sslmode=disable&connection_limit=3';
+  localUrl.searchParams.set('schema', 'affine');
+  localUrl.searchParams.set('sslmode', 'disable');
+  localUrl.searchParams.set('connection_limit', workerMode ? '3' : '8');
+  localUrl.searchParams.set('pool_timeout', '20');
   return { config, localUrl };
 }
 

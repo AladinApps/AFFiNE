@@ -40,7 +40,7 @@ podman run --rm \
 
 Set `deploy/supabase-vercel` as the root directory and Services as the framework preset for Git deployments. The HTTP services and production job daemon target Frankfurt. The static assets service serves the published AFFiNE JavaScript, styles, and media without opening database connections. Stage the initial release with restricted access and create the first AFFiNE administrator at `/admin` before opening access.
 
-When a database URL points to the shared Supabase pooler, the image starts a loopback PgBouncer instance. It multiplexes Prisma and SQLx connections over one TLS-verified Supavisor session per HTTP container and up to two sessions for the daemon. The daemon uses its own database role and consumes the BullMQ jobs. Keep both upstream URLs in Supavisor session mode so PgBouncer can track prepared statements. The `migrate` command connects to Supavisor directly.
+When a database URL points to the shared Supabase pooler, the image starts a loopback PgBouncer instance. It multiplexes Prisma and SQLx connections over up to two TLS-verified Supavisor sessions per HTTP container or daemon. The daemon uses its own database role and consumes the BullMQ jobs. Keep both upstream URLs in Supavisor session mode so PgBouncer can track prepared statements. The `migrate` command connects to Supavisor directly.
 
 The image switches the two bundled web sync workers to WebSocket at build time. The upstream self-hosted web client starts with HTTP polling, which can fail across Vercel instances. When upgrading the image, update the worker paths and verify the transport selector in the new bundles. [Vercel WebSockets](https://vercel.com/docs/functions/websockets)
 
