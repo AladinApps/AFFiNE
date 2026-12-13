@@ -8,13 +8,20 @@ BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'affine_worker') THEN
     CREATE ROLE affine_worker LOGIN;
   END IF;
-  GRANT affine_app TO affine_worker;
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'affine_web') THEN
+    CREATE ROLE affine_web LOGIN;
+  END IF;
+  GRANT affine_app TO affine_web, affine_worker;
   EXECUTE format(
     'ALTER ROLE affine_app IN DATABASE %I SET search_path TO affine, extensions',
     current_database()
   );
   EXECUTE format(
     'ALTER ROLE affine_worker IN DATABASE %I SET search_path TO affine, extensions',
+    current_database()
+  );
+  EXECUTE format(
+    'ALTER ROLE affine_web IN DATABASE %I SET search_path TO affine, extensions',
     current_database()
   );
 END

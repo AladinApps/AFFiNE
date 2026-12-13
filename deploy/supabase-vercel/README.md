@@ -5,7 +5,7 @@ This deployment runs the official AFFiNE 0.27.4 self-host image. Supabase provid
 ## Set up the database and storage
 
 1. Use a dedicated Supabase project. As the database administrator, run `bootstrap.sql` against its `postgres` database. It creates the private `affine` schema, installs pgvector there, and gives the `affine_app` role the search path AFFiNE's native queries need. Keep `affine` out of the Data API's exposed schemas.
-2. Set separate passwords for `affine_app` and `affine_worker` with `\password` in an administrator `psql` session. Use the Supavisor **session** connection on port `5432`, with the usernames `affine_app.<project-ref>` and `affine_worker.<project-ref>` and query options `schema=affine&sslmode=require&connection_limit=3`. Use the direct connection where IPv6 is available.
+2. Set separate passwords for `affine_app`, `affine_web` and `affine_worker` with `\password` in an administrator `psql` session. Use the Supavisor **session** connection on port `5432`, append `.<project-ref>` to each role name, and add `schema=affine&sslmode=require&connection_limit=3`. Use the direct connection where IPv6 is available.
 3. Create two private Storage buckets, `affine-avatars` and `affine-blobs`. Enable the S3 protocol and generate server-side S3 credentials in that project. Use the S3 endpoint and region shown in Supabase. AFFiNE signs file uploads so the browser can upload directly to Storage.
 4. Use a dedicated Redis or Valkey server with TLS and numbered databases. AFFiNE uses offsets `0`, `2`, `3` and `4` from the database in `REDIS_URL`. The server must also support Pub/Sub and BullMQ's blocking operations.
 
@@ -13,7 +13,7 @@ This deployment runs the official AFFiNE 0.27.4 self-host image. Supabase provid
 
 | Variable | Value |
 | --- | --- |
-| `DATABASE_URL` | AFFiNE's PostgreSQL connection from step 2 |
+| `DATABASE_URL` | The `affine_web` connection on Vercel or the `affine_app` connection when migrating |
 | `AFFINE_WORKER_DATABASE_URL` | The separate `affine_worker` connection used by the Vercel daemon |
 | `REDIS_URL` | Redis or Valkey connection such as `rediss://default:<password>@<host>:<port>/0` |
 | `AFFINE_PRIVATE_KEY` | One persistent PEM key generated with `openssl ecparam -name prime256v1 -genkey -noout` |
