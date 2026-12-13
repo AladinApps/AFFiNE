@@ -37,6 +37,10 @@ if (!Number.isInteger(redisDatabase) || redisDatabase < 0 || redisDatabase > 10)
 }
 
 const endpoint = readUrl('AFFINE_S3_ENDPOINT', webProtocols);
+// The native S3 client resolves bucket paths relative to this URL.
+if (!endpoint.pathname.endsWith('/')) {
+  endpoint.pathname += '/';
+}
 const storageConfig = {
   endpoint: endpoint.href,
   region: required('AFFINE_S3_REGION'),
